@@ -84,6 +84,11 @@
   (cdr  nil    :type no-slot-udef :allocation :immediate)
   (cgr  nil    :type no-slot-udef :allocation :immediate))
 
+(defparameter *butterfly-in-a* (make-cocoon :car (make-no-slot-udef)
+                                            :cgr (make-no-slot-udef)))
+
+(cocoon-car *butterfly-in-a*)
+
 
 (sb-udef-immediate:def-column-struct (bcd
                                      (:max-bits 48))

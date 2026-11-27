@@ -344,7 +344,7 @@
         (declare (optimize (speed 3) (safety 1) (debug 1))
                  #+(or)
                  (type ,*current-cs-sym* id))
-        ,(convert-from-udef-if-needed udef
+        ,(convert-to-udef-if-needed udef
                                       `(ldb ,(immediate-slot-byte-spec slot)
                                             (sb-kernel:get-lisp-obj-address id))))
       (defun (setf ,accessor-sym) (new place immediate!)
