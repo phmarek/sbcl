@@ -3,7 +3,7 @@
 
 ;; Apart from the bits used by udef-immediate-widetag,
 ;; this here declares a further
-(defconstant +udef-tag-bits+ 8)
+(defconstant +udef-tag-bits+ sb-vm::udef-subtag-bits)
 ;; bits to be used for a range of user-defined integer types.
 
 (defvar *udef-types* nil
@@ -22,9 +22,18 @@
   (ldb (byte +udef-tag-bits+ sb-vm:n-widetag-bits)
        (sb-kernel:get-lisp-obj-address x)))
 
-(setf (aref sb-c::**primitive-object-layouts**
-            sb-vm:udef-immediate-widetag)
-      (sb-kernel:find-layout 'sb-udef-immediate:udef-immediate))
+;; Until a sub-tag is given a type of its own, it reads as a plain UDEF-IMMEDIATE.
+(let ((layout (sb-kernel:find-layout 'sb-udef-immediate:udef-immediate)))
+  (setf (aref sb-kernel::**primitive-object-layouts** sb-vm:udef-immediate-widetag)
+        layout)
+  (fill sb-kernel::**primitive-object-layouts** layout
+        :start sb-vm::udef-layout-index-base))
+
+(defun set-udef-subtag-layout (id name)
+  "Make objects with sub-tag ID report the layout (and class) of NAME."
+  (setf (svref sb-kernel::**primitive-object-layouts**
+               (+ sb-vm::udef-layout-index-base id))
+        (sb-kernel:find-layout name)))
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (declaim (inline maybe-udef-check-lambda))

@@ -1100,6 +1100,11 @@
     ;; and structure type tests do not check for invalid layout.
     ;; Cache the wrapper itself, which is going to be different after
     ;; redefinition.
+    ;; UDEF-IMMEDIATEs are not instances, but LAYOUT-OF knows their sub-tag.
+    ((and (structure-class-p class)
+          (sb-c::%structure-is-a (class-wrapper class)
+                                 (find-layout 'sb-vm::udef-immediate)))
+     `(sb-c::%structure-is-a (layout-of ,arg) ,(class-wrapper class)))
     ((structure-class-p class)
      `(sb-c::%instance-typep ,arg ,(class-wrapper class)))
     (t

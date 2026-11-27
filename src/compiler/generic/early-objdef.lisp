@@ -176,6 +176,15 @@
 ;; and simple vector of T to SIMPLE-VECTOR-T. Just because CL says that
 ;; SIMPLE-VECTOR means the latter doesn't make it right for SBCL internals.
 
+;;; UDEF-IMMEDIATE objects carry a sub-tag in the byte above the widetag.
+;;; **PRIMITIVE-OBJECT-LAYOUTS** has a second block of entries, indexed by
+;;; that sub-tag, so that each sub-tag can have a layout (and thus a class) of
+;;; its own.  The first block is indexed by the low byte of the object.
+(defconstant udef-subtag-bits 8)
+(defconstant udef-layout-index-base (ash 1 n-widetag-bits))
+(defconstant primitive-object-layouts-length
+  (+ udef-layout-index-base (ash 1 udef-subtag-bits)))
+
 (defconstant widetag-spacing 4)
 #+64-bit (defconstant unbound-marker-widetag 9)
 (eval-when (:compile-toplevel :load-toplevel :execute)

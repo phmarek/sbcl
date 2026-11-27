@@ -65,7 +65,7 @@
 ;;; a vector that maps widetags to layouts, used for quickly finding
 ;;; the layouts of built-in classes
 (define-load-time-global **primitive-object-layouts** nil)
-(declaim (type (simple-vector 256) **primitive-object-layouts**)))
+(declaim (type (simple-vector #. sb-vm::primitive-object-layouts-length) **primitive-object-layouts**)))
 
 ;;; Nothing can see element 1 of **PRIMITIVE-OBJECT-LAYOUTS** except the special case
 ;;; in x86-64 LAYOUT-OF. How do we know that? Because any object header word which has
@@ -75,10 +75,14 @@
 #-sb-xc-host
 (!cold-init-forms
 ;; Genesis allocates this vector in static space for #+x86-64
-#-x86-64 (setq **primitive-object-layouts** (make-array 256))
+#-x86-64 (setq **primitive-object-layouts**
+               (make-array sb-vm::primitive-object-layouts-length))
 (map-into **primitive-object-layouts**
           (lambda (name) (classoid-layout (find-classoid name)))
-          #.(let ((table (make-array 256 :initial-element 'sb-kernel::random-class)))
+          ;; The block of entries from UDEF-LAYOUT-INDEX-BASE on is indexed by
+          ;; UDEF-IMMEDIATE sub-tag; it is filled in as UDEF types are defined.
+          #.(let ((table (make-array sb-vm::primitive-object-layouts-length
+                                     :initial-element 'sb-kernel::random-class)))
               (dolist (x sb-kernel::*builtin-classoids*)
                 (destructuring-bind (name &key codes &allow-other-keys) x
                   (dolist (code codes)

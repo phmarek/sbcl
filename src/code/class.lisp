@@ -610,10 +610,16 @@ between the ~A definition and the ~A definition"
         ;; entailing 1 fewer constant to dump at each inlining.
         ((null x) #.(find-layout 'null))
         (t
-         (svref (load-time-value **primitive-object-layouts** t)
-                #.(sb-c::if-vop-existsp (:named sb-vm::widetag-of-for-layout)
-                                        '(%primitive sb-vm::widetag-of-for-layout x)
-                                        '(widetag-of x)))))))
+         (let ((index #.(sb-c::if-vop-existsp (:named sb-vm::widetag-of-for-layout)
+                                              '(%primitive sb-vm::widetag-of-for-layout x)
+                                              '(widetag-of x))))
+           (svref (load-time-value **primitive-object-layouts** t)
+                  ;; UDEF-IMMEDIATEs are told apart by their sub-tag.
+                  (if (eql index sb-vm:udef-immediate-widetag)
+                      (+ sb-vm::udef-layout-index-base
+                         (ldb (byte sb-vm::udef-subtag-bits sb-vm:n-widetag-bits)
+                              (get-lisp-obj-address x)))
+                      index)))))))
 
 #-sb-xc-host
 (progn

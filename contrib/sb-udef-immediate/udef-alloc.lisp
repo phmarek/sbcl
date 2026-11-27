@@ -171,6 +171,7 @@
          ;;
          (let ((got (register-udef-subtype-id ',name :preferred ,id)))
            (assert (eql ,id got))
+           (set-udef-subtag-layout ,id ',name)
          (setup-udef ',name
                      :udef-id  ,id
                      :nil?     ,nil?

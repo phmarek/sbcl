@@ -387,16 +387,15 @@
 (with-test (:name (:udef :typep))
   (assert (typep *no-foo* 'foo)))
 
-#+(or) ; TODO Broken
-(with-test (:name (:udef :type-of))
+(with-test (:name (:udef :type-of :plain))
   (assert (eq (type-of (make-twice-tagged-udef
                          (position nil *udef-types*)
                          1))
               'udef-immediate)))
 
-#+(or) ; TODO Broken
-(with-test (:name (:udef :type-of))
-  (assert (eq (type-of *no-foo*) 'foo)))
+(with-test (:name (:udef :type-of :subtype))
+  (assert (eq (type-of *no-foo*) 'foo))
+  (assert (eq (class-of *no-foo*) (find-class 'foo))))
 
 
 (defgeneric udef-gen-fn (x)
@@ -408,11 +407,14 @@
 
 (with-test (:name (:udef :defmethod))
   (assert (eq (udef-gen-fn 5)                   :fixnum))
-  (assert (eq (udef-gen-fn (make-foo))          :foo))
+  ;; Don't use MAKE-FOO here: it might hand out the same row as *NO-FOO*.
+  (assert (eq (udef-gen-fn (udef/operator-foo :int-to-tagged-udef 77)) :foo))
   (assert (eq (udef-gen-fn (make-no-slot-udef)) :udef))
   (assert (eq (udef-gen-fn (make-my-bar))       :bar))
-  #+(or) ; TODO
-  (assert (eq (udef-gen-fn *no-foo*)            :no-foo)))
+  (assert (eq (udef-gen-fn *no-foo*)            :no-foo))
+  ;; Results must not depend on which type was dispatched on first.
+  (assert (eq (udef-gen-fn (udef/operator-foo :int-to-tagged-udef 78)) :foo))
+  (assert (eq (udef-gen-fn (make-my-bar))       :bar)))
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

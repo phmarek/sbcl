@@ -549,7 +549,7 @@
   (+ (- nil-value-offset) ; go back to the start of static space
      ;; Skip over all static symbols except T which isn't in low static space
      (* (1- (length +static-symbols+)) (pad-data-block symbol-size))
-     (ash 258 word-shift) ; **PRIMITIVE-OBJECT-LAYOUTS**
+     (ash (+ 2 primitive-object-layouts-length) word-shift) ; **PRIMITIVE-OBJECT-LAYOUTS**
      (ash 6 word-shift) ; 0-length simple-base-string and simple-character-string
      instance-pointer-lowtag))
 

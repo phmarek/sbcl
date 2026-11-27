@@ -100,6 +100,14 @@
       (inst mov :byte rax sb-kernel::index-of-layout-for-NULL)
       (inst cmov :dword :ne rax object)
       (inst movzx '(:byte :dword) rax rax) ; same as "AND EAX,255" but shorter encoding
+      ;; A UDEF-IMMEDIATE has its sub-tag in the byte above the widetag, and gets
+      ;; its layout from the second block of the vector, indexed by that sub-tag.
+      (inst cmp  :byte rax udef-immediate-widetag)
+      (inst jmp  :ne load-from-vector)
+      (inst mov  rax object)
+      (inst shr  rax n-widetag-bits)
+      (inst movzx '(:byte :dword) rax rax)
+      (inst add  rax udef-layout-index-base)
       LOAD-FROM-VECTOR
       (inst mov :dword result (ea (- (ash vector-data-offset word-shift) nil-value-offset)
                                   null-tn rax 8))

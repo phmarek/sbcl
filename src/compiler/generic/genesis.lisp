@@ -1920,7 +1920,9 @@ core and return a descriptor to it."
     (record-accessibility :external (cold-find-package-info "COMMON-LISP")
                           *nil-descriptor*))
   ;; Make **PRIMITIVE-OBJECT-LAYOUTS** if it's in static space
-  #+x86-64 (allocate-vector sb-vm:simple-vector-widetag 256 256 *static*)
+  #+x86-64 (allocate-vector sb-vm:simple-vector-widetag
+                            sb-vm::primitive-object-layouts-length
+                            sb-vm::primitive-object-layouts-length *static*)
   ;; Intern the others.
   ;; For x86-64, T is allocated next to NIL and thus excluded from the follwing loop.
   (dovector (symbol #+x86-64 (subseq sb-vm:+static-symbols+ 1)

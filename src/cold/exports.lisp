@@ -3053,6 +3053,8 @@ structure representations")
            "SIMPLE-FUN-ENTRY-SAP"
            "FUN-POINTER-LOWTAG"
            "UDEF-IMMEDIATE-WIDETAG"
+           "UDEF-SUBTAG-BITS" "UDEF-LAYOUT-INDEX-BASE"
+           "PRIMITIVE-OBJECT-LAYOUTS-LENGTH"
            "FUNCTION-LAYOUT"
            "SIMPLE-FUN-INFO-SLOT"
            "SIMPLE-FUN-SELF-SLOT"
