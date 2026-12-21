@@ -135,6 +135,7 @@
 
 (defmacro def-udef-immediate (name &key id func-sym
                                  (nil-value t)
+                                 (predicate (sb-int:gensymify* name :-p))
                                  (max-bits +udef-usable-remaining-bits+))
   "Defines a new user-defined integer type."
   (let* ((old-id (get-existing-udef-id name))
@@ -144,7 +145,6 @@
                (old-id                            old-id)
                (t
                 (register-udef-subtype-id name))))
-         (pred (sb-int:gensymify* name :-p))
          (mask (1- (ash 1 max-bits)))
          (nil? (if (eq t nil-value)
                    mask
@@ -158,16 +158,27 @@
        (eval-when (:compile-toplevel :load-toplevel :execute)
          (defstruct (,name (:include udef-immediate)
                            (:constructor nil)
-                           (:predicate ,pred)
+                           (:predicate ,predicate)
                            (:copier nil)
                            ))
          ;;
-         (declaim (inline ,pred))
-         (setf (symbol-function ',pred)
-               (lambda (input)
-                 (if (is-tagged-udef-value ,id input)
-                     t
-                     nil)))
+         (locally
+           (declaim (inline ,predicate)
+                    (sb-ext:muffle-conditions sb-kernel:redefinition-warning)
+                    (sb-ext:muffle-conditions sb-kernel:redefinition-with-defun)
+                    (sb-ext:muffle-conditions warning)
+                    (sb-ext:muffle-conditions sb-int:duplicate-definition))
+           #+(or) ;; TODO
+           (defun ,predicate (input)
+             (if (is-tagged-udef-value ,id input)
+                 t
+                 nil))
+           (setf (symbol-function ',predicate)
+                 (lambda (input)
+                   (if (is-tagged-udef-value ,id input)
+                       t
+                       nil))))
+         (declaim (notinline ,predicate))
          ;;
          (let ((got (register-udef-subtype-id ',name :preferred ,id)))
            (assert (eql ,id got))

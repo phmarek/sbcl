@@ -897,6 +897,7 @@
            (eval-when (:compile-toplevel :load-toplevel :execute)
              (def-udef-immediate ,struct-name
                :max-bits ,*max-bits*
+               :predicate ,*p-func-sym*
                :func-sym ,*oper-func*
                ;; NIL gets stored in U-B columns as -1 (mod bits) values
                ;; Note: Number of _index_ bits, not total size including other immediate slots!
@@ -930,8 +931,6 @@
                          for fn = (slot-argument-init-from-udef slot)
                          ;; INIT form must be evaluated
                          collect `(defun ,(cs-slot-init-fn slot) () ,init)))
-             (defun ,*p-func-sym* (x)
-               (,*oper-func* :typep x))
              ;;
              ;; Only inline for the constructors
              (declaim (inline ,@(mapcar #'second accessors)))
