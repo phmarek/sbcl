@@ -383,7 +383,13 @@
                   `(values nil ,input-index))
            ,(unless *batch-size*
               `(declare (ignore ,batch-idx)))
-           (let* ((,2nd-or-storage-vec (svref ,*storage-symbol* ,*vector-storage-index*))
+           (let* ((,2nd-or-storage-vec (svref ;; ,*storage-symbol*
+                                         (the (simple-array simple-array (*))
+                                              (load-time-value
+                                                (cs-meta-data-vec
+                                                  (get-cs-metadata-from-symbol
+                                                    ', *current-cs-sym*))))
+                                              ,*vector-storage-index*))
                   (,storage-vec ,(if *batch-size*
                                      `(aref (the (simple-array simple-array (*))
                                                  ,2nd-or-storage-vec)
