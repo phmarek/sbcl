@@ -183,14 +183,14 @@
          (let ((got (register-udef-subtype-id ',name :preferred ,id)))
            (assert (eql ,id got))
            (set-udef-subtag-layout ,id ',name)
-         (setup-udef ',name
-                     :udef-id  ,id
-                     :nil?     ,nil?
-                     :func%    ',func-sym
-                     :udef-sym ',name
-                     :max-bits ,max-bits))
+           (setup-udef ',name
+                       :udef-id  ,id
+                       :nil?     ,nil?
+                       :func%    ',func-sym
+                       :udef-sym ',name
+                       :max-bits ,max-bits))
          ;;
-         ;(declaim (inline ,func-sym))
+         (declaim (inline ,func-sym))
          (locally
            (declare (sb-ext:muffle-conditions warning))
            (defun ,func-sym (operation input)
@@ -221,7 +221,8 @@
                (:nil?
                 ,nil?)
                (:udef-id
-                ,id)))))
+                ,id))))
+         (declaim (notinline ,func-sym)))
        ;;
        (values ',name
                ,id))))
